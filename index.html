@@ -1,0 +1,180 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ГироБум • Самара</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ea;color:#19283a;font:15px Arial,sans-serif}header{background:#19283a;color:white}main,.bar{max-width:1190px;margin:auto;padding:0 22px}.bar,.row,nav{display:flex;align-items:center;gap:12px}.bar{min-height:78px;gap:32px}.grow{flex:1}b,strong,h1,h2,h3{font-weight:900}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1.3px}h2{font-size:21px;letter-spacing:-.6px}h3{font-size:17px}small{font-size:13px;color:#637080;display:block;line-height:1.5}.bar small{color:#bdc9d4}.bar b{font-size:19px}.logo{font:bold italic 27px Arial;letter-spacing:-1.6px}.logo i{color:#ff873d}.bolt{background:#ff7938;color:#19283a;padding:3px 10px;border-radius:9px;margin-right:9px}button{font:700 14px Arial;background:white;color:inherit;border:1.6px solid #19283a;padding:11px 15px;border-radius:9px;cursor:pointer;transition:.12s}button:hover:enabled{transform:translateY(-2px);box-shadow:0 3px #19283a}button:disabled{opacity:.42;cursor:default}.orange{background:#ff803d;box-shadow:0 2px #19283a}.dark,nav .active{background:#19283a;color:white}.top{margin:26px 0 19px}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:19px}.card{background:#fffefa;border:2px solid #19283a;border-radius:16px;overflow:hidden;box-shadow:0 3px #19283a}.pad{padding:19px}canvas{width:100%;display:block;image-rendering:pixelated}.scene{position:relative;border-bottom:2px solid}.tag{display:inline-block;background:#ffe68c;padding:6px 10px;border:1.5px solid;border-radius:7px;font-size:13px;font-weight:bold}.scene .tag{position:absolute;top:15px;left:15px;background:#fffefa}.line{border-top:1px solid #dddcd3;padding:14px 0}.line:last-child{padding-bottom:0}.stock{padding:12px 0}.stock canvas{width:84px}.price{font-size:18px}.green{color:#137659}.red{color:#b34224}.track{height:9px;background:#e4e6df;border-radius:9px;overflow:hidden;margin-top:8px}.track div{background:#38b891;height:100%}nav{margin:23px 0 14px;flex-wrap:wrap;gap:7px}nav button{background:transparent;border-color:transparent;font-size:15px}.box{padding:15px;background:#f6f5ed;border-radius:11px;border:1px solid #deded6}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:12px;margin-top:15px}.box p,p{line-height:1.45;margin:7px 0}.box button{margin-top:9px}.foot{margin:20px 0 40px}.foot button{padding:6px 10px;background:transparent;font-size:12px}dialog{border:2px solid;border-radius:17px;max-width:min(430px,94vw);padding:25px;color:inherit;box-shadow:0 5px}dialog::backdrop{background:#14263c99}dialog p{white-space:pre-line;margin:16px 0}.flash{animation:boom .65s}@keyframes boom{30%{filter:brightness(3) sepia(1);transform:translateX(5px)}}.actions{display:flex;gap:4px}.actions i{width:19px;height:10px;background:#ff803d;border:1px solid;border-radius:3px}.muted{background:#ecece4!important}.wide{width:100%}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.bar{flex-wrap:wrap;gap:12px;padding:13px}.logo{width:100%}.bar b{font-size:16px}main{padding:0 12px}.top{flex-wrap:wrap;margin:16px 0}h1{font-size:24px}.pad{padding:14px}nav button{padding:9px}.stock canvas{width:67px}.row{gap:8px}.top .grow{min-width:45%}}
+#race{margin-top:20px;background:#19283a;color:white;padding:16px 19px;border-radius:14px}#race small{color:#c4d6df}#race .row{flex-wrap:wrap}#race .tag{color:#19283a}#race button{color:#19283a}#race .track{background:#3d5068;margin:6px 0}#race .grow{min-width:210px}#race .row+.row{border-top:1px solid #475467;margin-top:12px;padding-top:12px}#race h3{color:#ffad73}.box .track{margin-bottom:9px}dialog{max-height:90vh}dialog button{margin:4px}
+</style>
+<header><div class=bar id=head></div></header><main><div class="row top" id=top></div>
+<div class=grid><section class=card><div class=scene><canvas id=art width=420 height=205></canvas><span class=tag id=weather></span></div><div class=pad id=goal></div></section>
+<section class="card pad" id=stock></section></div>
+<div id=race></div><nav id=tabs></nav><section class="card pad" id=panel></section><section class="foot" id=log></section></main><div id=toast hidden style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#19283a;color:white;border-radius:12px;padding:13px 20px;width:max-content;max-width:92%;pointer-events:none"></div><dialog id=modal></dialog>
+<script>
+const $=id=>document.getElementById(id),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],money=n=>Math.round(n).toLocaleString('ru-RU')+' ₽',key='gyroSamaraV1',
+models=['Искра 6,5″','Волга 8″','Буран 10″','Орбита Pro','Жигули GT','Космос X'],colors=['#ff652d','#24c9ba','#9e83ff','#ffe052','#ff5983','#5aa6ff'],cost=[4000,6500,9900,14500,21000,32000],
+places=['Набережная','Площадь Куйбышева','Парк Гагарина','Самара Арена','Улица Ленинградская'],rivals=['Колесо удачи','Вжух!','Два мотора','Самокатя','ГироКот'],
+events=['Ясно','Дождь','Фестиваль','День студента','Жара','Матч','Распродажа у соседей','Туристы на Волге'],
+news=['Отличный день для прогулок.','Меньше покупателей. Цены ниже на 10%.','Два лишних клиента и +15% к ценам.','Бюджетные модели дороже на 35%.','Риск взрыва удвоен.','У стадиона цены выше на 45%.','Оптовые цены ниже на 20%.','На набережной цены выше на 35%.'],
+up=['Стеллажи','Тестер батарей','Реклама','Продавец','Связи с заводом','Страховка'],desc=['+4 места на складе','−25% от исходного риска взрыва','+1 покупатель в день','+1 действие в день','−5% к закупочной цене','Возмещает 25% стоимости при взрыве'],
+names=['Торговля','Закупка','Конкуренты','Карта Самары','Улучшения','Заказы'];
+let s,tab=0,saved=true;
+function fresh(){s={day:1,cash:30000,rep:5,ap:5,loc:0,event:0,items:[2,1,1,0,0,0],u:Array(6).fill(0),sold:0,heat:0,loss:0,stolen:0,level:1,progress:0,log:['Открылась первая точка на набережной.'],orders:[],clients:[],safe:false};market();s.clients[0]={m:0,p:6100,name:'Артём'} }
+const count=()=>s.items.reduce((a,b)=>a+b),cap=()=>8+s.u[0]*4,limit=()=>5+s.u[3],unlock=()=>Math.min(6,3+Math.floor((s.level-1)/2)),risk=()=>s.safe?0:.08*(1-.25*s.u[1])*(s.event===4?2:1)*(s.boost===2?1.6:1),buyPrice=i=>Math.round(cost[i]*s.rate[i]*(1-.05*s.u[4])*(s.event===6?.8:1)*(s.boost===2?.82:1)/50)*50,
+price=i=>Math.round(cost[i]*(1.34+Math.min(.24,s.rep*.002)+(i%5===s.loc?.16:0)+[0,-.1,.15,i<2?.35:0,0,s.loc===3?.45:0,0,s.loc===0?.35:0][s.event])/50)*50;
+function client(){let m=R(4)?R(unlock()):s.loc%unlock();return {m,p:Math.round(price(m)*(.88+R(28)/100)/50)*50,name:pick(['Лера','Артём','Илья','Ксюша','Макс','Даша','Сергей','Паша','Марина','Рома','Алина','Стас'])}}
+function market(){s.rate=cost.map(()=>.89+R(24)/100);s.clients=Array.from({length:3+s.u[2]+(s.event===2?2:s.event===1?-1:0)},client);s.loot=places.map(()=>R(unlock()));s.raids=[];s.orders=s.orders.filter(o=>o.end>=s.day);while(s.orders.length<2){let m=R(unlock()),n=2+R(3);s.orders.push({m,n,end:s.day+2+R(3),p:Math.round(cost[m]*n*1.57),who:pick(['Прокат','Курьерская служба','Турклуб','База отдыха'])})}}
+try{s=JSON.parse(localStorage.getItem(key))}catch{}if(!s)fresh();
+let ctx;
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+const ink='#18293e',white='#fff6dc';
+function scooter(x,y,c,k=1){ctx.save();ctx.translate(x,y);ctx.scale(k,k);let b=(...a)=>rect(...a);b(1,16,41,2,'#19283a44');b(5,7,32,7,ink);b(9,6,24,5,c);b(18,6,6,7,ink);b(20,8,2,1,'#6effed');for(let i of [0,30]){b(i+1,3,10,13,ink);b(i+3,1,6,17,ink);b(i,5,12,8,ink);b(i+2,3,8,3,c);b(i+3,2,6,1,white);b(i+3,7,6,7,'#627491');b(i+4,8,4,5,ink);b(i+5,9,2,3,white);b(i+12-(i?16:0),10,4,1,white)}ctx.restore()}
+function vendor(){
+let b=rect,skin='#ffb17c',shade='#d77753',shirt='#15aa9e',mint='#54e1bd',y=Math.round(Math.sin(Date.now()/370))
+ctx.save();ctx.translate(148,y)
+function oval(x,y,w,h,c){for(let i=-h;i<=h;i++){let l=Math.round(w*Math.sqrt(1-i*i/(h*h)));b(x-l,y+i,2*l+1,1,c)}}
+oval(0,120,53,31,ink);oval(0,120,50,29,shirt)
+for(let side of [-1,1]){let x=side*44;oval(x,113,12,12,ink);oval(x,113,10,10,shirt);oval(x,122,10,7,skin)}
+oval(0,122,40,22,'#097b7c');oval(0,121,39,20,mint);oval(0,124,39,20,shirt)
+oval(0,98,22,14,ink);oval(0,98,20,13,shade);oval(0,95,19,13,skin)
+b(-14,92,7,2,ink);b(6,92,7,2,ink)
+for(let x of [-9,7])b(x,95,3,Date.now()%3600<210?1:3,ink)
+b(-5,97,9,3,shade);b(-9,100,18,3,ink);b(-3,103,6,2,white)
+b(-13,79,25,9,ink);b(-11,77,20,2,ink);b(-10,79,19,6,'#ff6530');b(-15,85,31,3,ink);b(-14,85,29,1,'#ffa145');b(-2,80,4,4,white)
+b(-4,112,9,3,white);b(-7,115,9,3,white);b(-2,117,5,4,white)
+ctx.restore()
+}
+function scene(){ctx=$('art').getContext('2d');let b=rect,d=s.event===1,sky=d?'#9aafca':'#83d7fa',water=d?'#5184a4':'#38aacc';
+b(0,0,420,205,sky);b(0,65,420,50,d?'#c3cbd6':'#afe6fa')
+for(let i of [28,145,246,369]){let y=18+i%31;b(i-26,y,53,6,white);b(i-15,y-6,32,7,white);b(i-6,y-11,14,6,white)}
+if(!d){b(327,17,26,34,'#ffe378');b(323,21,34,26,'#ffe378')}
+for(let i=0;i<420;i+=4){let h=12+Math.floor(6*Math.sin(i/18)+4*Math.cos(i/9));b(i,105-h,4,h,'#6896a8')}
+for(let i=0;i<420;i+=16){let h=9+(i*37)%24;b(i,107-h,14,h,'#83a6b7');b(i,107-h,5,h,'#b7cbd0');for(let j=4;j<h;j+=6)b(i+7,107-h+j,5,2,sky)}
+b(0,105,420,40,water);for(let i=0;i<100;i++)b(i*67%420,106+i*13%37,3+i%13,1,i%3?'#75d9e3':white)
+b(272,111,57,4,ink);b(277,115,47,3,white);b(283,105,35,6,white);b(291,100,20,5,white);b(299,94,2,6,ink);for(let i=286;i<316;i+=6)b(i,106,4,3,ink)
+b(0,145,420,60,'#f2c893');for(let i=0;i<5;i++){b(0,150+i*12,420,1,'#d79c79');for(let j=0;j<420;j+=50)b(j+i%2*25,151+i*12,1,11,'#d79c79')}
+for(let i=0;i<420;i+=21)b(i,128,3,23,ink);b(0,127,420,3,ink);b(0,138,420,2,ink)
+for(let x of [9,390,412]){b(x,73,7,86,'#744547');for(let i=0;i<15;i++){let xx=x-24+i*31%43,y=40+i*13%52;b(xx,y,24,24,'#216762');b(xx,y,22,17,'#439955');b(xx,y,16,6,'#98ca58')}}
+b(37,165,205,12,'#ad7964');b(43,57,173,113,ink);b(47,60,165,105,'#ffc259');b(56,77,147,56,ink);b(61,82,137,44,'#38475b');b(65,90,59,31,'#65798a');b(69,94,51,27,ink)
+b(67,22,124,36,ink);b(70,25,118,30,'#ff7031');ctx.font='italic 900 21px Arial';ctx.fillStyle=white;ctx.fillText('ГИРОБУМ',76,47)
+b(34,54,192,25,ink);for(let i=0;i<12;i++){let x=36+i*15.7;b(Math.round(x),56,16,18,i%2?white:'#ff7031');b(Math.round(x)+2,74,12,5,i%2?'#e9c294':'#c94528')}
+/*b(149,103,25,25,'#29bbad');b(154,87,16,18,'#ffbb85');b(153,84,18,7,ink);b(150,88,25,3,'#ff7336');b(158,94,2,3,ink);b(166,94,2,3,ink);b(161,100,4,1,ink)
+*/ vendor();b(38,124,183,10,ink);b(40,126,179,4,white);for(let i=52;i<212;i+=12)b(i,134,2,31,'#e49443')
+for(let j=0;j<17;j++){let w=Math.round(37*Math.sqrt(1-(j/17)**2));b(148-w,122+j,w*2,1,ink);if(j<15)b(150-w,122+j,w*2-4,1,j<10?"#15aa9e":"#097b7c")}b(140,124,16,3,white);b(145,127,6,4,white);scooter(49,106,colors[s.loc]);for(let x of [99,188]){b(x,120,13,8,ink);b(x+1,120,11,7,"#ffb17c");for(let j=3;j<11;j+=3)b(x+j,124,1,3,"#d77753")}b(239,139,119,39,ink);b(242,142,113,32,'#fe7334');b(243,143,111,4,white);ctx.fillStyle=ink;ctx.font='bold 13px Arial';ctx.fillText('САМАРА',268,162)
+for(let i=0;i<3;i++)scooter(52+i*60,151,colors[(i+s.loc)%6],1.25);scooter(279,161,colors[(s.loc+1)%6],2)
+if(d)for(let i=0;i<160;i++)b(i*107%420,i*61%205,1,4,'#ffffff88')
+}
+const btn=(label,fn,off=false,cl='')=>'<button class="'+cl+'" '+(off?'disabled':'')+' onclick="'+fn.replaceAll(String.fromCharCode(34),'&quot;')+'">'+label+'</button>', box=(title,body,buttons)=>'<div class=box><h3>'+title+'</h3><p>'+body+'</p>'+buttons+'</div>',stat=(a,b)=>'<div><small>'+a+'</small><b>'+b+'</b></div>',need=()=>4+s.level*2,
+chance=i=>Math.max(10,85-s.heat-8*s.loot[i]+(i===s.loc?8:0)),upgrade=i=>[5000,8000,7500,15000,12000,6000][i]*(1+s.u[i])**2;
+function render(){initLeague();
+try{localStorage.setItem(key,JSON.stringify(s))}catch{saved=false}
+$('head').innerHTML='<div class="logo grow"><span class=bolt>ϟ</span>ГИРО<i>БУМ</i></div>'+stat('Касса',money(s.cash))+stat('★ Репутация',s.rep)+stat('Продано',s.sold)+stat('Действия '+s.ap+' / '+limit(),'<div class=actions>'+Array.from({length:limit()},(_,i)=>'<i class="'+(i>=s.ap?'muted':'')+'"></i>').join('')+'</div>')
+$('top').innerHTML='<div class=grow><small>САМАРА &nbsp; / &nbsp; ДЕНЬ '+s.day+' &nbsp; • &nbsp; '+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][(s.day-1)%7]+'</small><h1>'+places[s.loc]+'</h1></div>'+btn('Правила','help()')+btn('Завершить день →','nextDay()',false,'orange')
+$('weather').textContent=['☀','☂','★','★','☀','⚑','%','⚓'][s.event]+'  '+events[s.event];scene()
+$('goal').innerHTML='<div class=row><h3 class=grow>Уровень '+s.level+' · '+(['Новичок','Торговец','Делец','Профи','Дилер','Магнат'][s.level-1]||'Легенда Волги')+'</h3><b>'+s.progress+' / '+need()+' продаж</b></div><div class=track><div style="width:'+s.progress/need()*100+'%"></div></div><small style="margin-top:8px">Награда за уровень — '+money(3000*s.level)+(s.level%2===0&&unlock()<6?' и новая модель':'')+'</small>'
+$('stock').innerHTML='<div class=row style="margin-bottom:14px"><h2 class=grow>Мой склад</h2><span class=tag>'+count()+' / '+cap()+' мест</span></div>'+models.slice(0,unlock()).map((m,i)=>'<div class="line row stock"><canvas width=44 height=20 id=m'+i+'></canvas><div class=grow><h3>'+m+'</h3><small>Спрос ≈ '+money(price(i))+'</small></div><b class=price>'+s.items[i]+' шт.</b></div>').join('')+(unlock()<6?'<small>Следующая модель с уровня '+(unlock()*2-3)+'</small>':'')+'<div class=box style="margin-top:14px"><div class=row><b class=grow>Аккумуляторы</b><b class="'+(risk()?'red':'green')+'">'+ +(risk()*100).toFixed(2)+'%</b></div><small>Риск взрыва при продаже каждой штуки</small>'+btn(s.safe?'Защищено продаж — '+s.safe:'Проверить '+(2+s.u[1])+' шт. · 1 действие','act("safe")',s.safe||!s.ap,'wide')+'</div>'
+for(let i=0;i<unlock();i++){ctx=$('m'+i).getContext('2d');scooter(1,1,colors[i])}
+raceUI();$('tabs').innerHTML=names.map((n,i)=>btn(n,'tab='+i+';render()',false,i===tab?'active':'')).join('')
+let a=!s.ap,body='',hint='',title=names[tab]
+if(tab===0){title='Покупатели · '+s.clients.length;hint=news[s.event]+' Продажа занимает 1 действие. Торг даёт +25%. При отказе клиент уйдёт. Замена на соседнюю модель даёт 80% её рыночной цены.'
+body=s.clients.map((o,i)=>box(o.name+' · '+models[o.m],'<b class="green price">'+money(offer(o))+'</b> &nbsp; <small>На складе '+s.items[o.m]+' шт. · Торг '+bargain(o)+'%</small>',s.items[o.m]?btn('Продать','act("sell",'+i+')',a,'orange')+' '+btn('Торг','act("talk",'+i+')',a):btn('К закупке →','tab=1;render()')+(swap(o)>=0?' '+btn('Замена · '+models[swap(o)]+' за '+money(Math.round(price(swap(o))*.8)),'act("swap",'+i+')',a):''))).join('')||'Все ушли. Проверьте заказы или завершите день.'}
+if(tab===1){hint='Одна закупка занимает 1 действие. Оптовые цены меняются каждый день. Сдать поставщику можно бесплатно за 45% базовой цены.'
+body=models.slice(0,unlock()).map((m,i)=>box(m,money(buyPrice(i))+' за штуку · В наличии '+s.items[i], [1,3].map(n=>btn('Взять '+n,'act("buy",'+i+','+n+')',a||count()+n>cap()||s.cash<n*buyPrice(i),n===1?'orange':'')).join(' ')+' '+btn('Сдать 1','act("return",'+i+')',!s.items[i]))).join('')}
+if(tab===2){hint='Кража у соперника по лиге отнимает у него 1 очко. Подозрение '+s.heat+'% · −15 за ночь. Кража занимает 2 действия и повышает подозрение на 30. При поимке штраф до 6 000 ₽ и −8 репутации.'
+body=rivals.map((m,i)=>box('«'+m+'»',places[i]+'<br>'+models[s.loot[i]]+' · Шанс '+chance(i)+'%',btn(s.raids.includes(i)?'Уже были':'Украсть','act("raid",'+i+')',s.ap<2||s.raids.includes(i)||count()>=cap(),'dark'))).join('')}
+if(tab===3){hint='10 местных продаж позволяют открыть филиал (+12% к розничным предложениям и 600 ₽ в день). Переезд занимает 1 действие и обновляет покупателей. В каждом месте есть любимая модель с надбавкой 16% к базовой цене после её открытия.'
+body=places.map((m,i)=>box(m,models[i]+' · '+(i<unlock()?money(price(i))+' сейчас':'пока закрыта'),btn(s.loc===i?'Вы здесь':'Переехать','act("move",'+i+')',a||s.loc===i)+' '+(s.branch[i]?'<b class=green>Филиал открыт</b>':btn('Филиал · '+s.district[i]+'/10 · 25 000 ₽','openShop('+i+')',s.district[i]<10||s.cash<25000)))).join('')}
+if(tab===4){hint='Улучшения действуют постоянно. Новый продавец и реклама начнут работать завтра.'
+body=up.map((m,i)=>box(m+' · '+s.u[i]+'/3',desc[i],btn(s.u[i]===3?'Максимум':money(upgrade(i)),'act("up",'+i+')',s.u[i]===3||upgrade(i)>s.cash))).join('')}
+if(tab===5){hint='За партию — 2 действия. Если батарея взорвётся, пропадёт только одна штука, заказ останется. Последний день включён.'
+body=s.orders.map((o,i)=>box(o.who+' · до дня '+o.end,models[o.m]+' × '+o.n+'<br>На складе '+s.items[o.m]+' шт.',btn('Отгрузить за '+money(o.p),'act("order",'+i+')',s.ap<2||s.items[o.m]<o.n,'orange'))).join('')}
+$('panel').innerHTML='<h2>'+title+'</h2><p>'+hint+'</p><div class=items>'+body+(!s.ap?btn('Завершить день →','nextDay()',false,'orange'):'')+'</div>'
+$('log').innerHTML='<div class=row><h3 class=grow>Дневник</h3><small>'+(saved?'Автосохранение':'Сохранение недоступно')+'</small>'+btn('Заново','resetGame()')+'</div><p>'+s.log.join('<br>')+'</p><small>Украдено '+s.stolen+' · Взрывов '+s.loss+'</small>'
+}
+function bargain(o){return Math.min(95,Math.max(15,55+Math.floor(s.rep/4)+(o?.temper||0)+(s.boost===1?15:0)))}
+function offer(o){return Math.round(o.p*(1+(s.branch[s.loc]?.12:0)+(s.boost===3?.18:0)))}
+function say(t,msg){$('modal').innerHTML='<h2>'+t+'</h2><p>'+msg+'</p>'+btn('Понятно','document.querySelector(\'dialog\').close()',false,'orange');$('modal').showModal()}
+let timer;function note(msg){let el=$("toast");el.textContent=msg;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,2400);s.log.unshift('День '+s.day+' · '+msg);s.log.length=Math.min(6,s.log.length)}
+function trade(o,n,p){
+for(let j=0;j<n;j++){if(s.safe){s.safe--;continue}if(Math.random()<risk()){
+s.items[o.m]--;s.loss++;s.rep-=3;let refund=cost[o.m]*s.u[5]/4;s.cash+=refund;note('Взрыв! Потерян '+models[o.m]);$('art').classList.remove('flash');void $('art').offsetWidth;$('art').classList.add('flash');say('БАБАХ!','Аккумулятор взорвался при проверке перед выдачей. Один гироскутер списан. Продажа сорвалась. Репутация −3. Страховая выплата '+money(refund)+'.');return}
+}s.items[o.m]-=n;
+let pts=n*(s.rule===1&&n>1?2:s.rule===2&&o.m===s.target?3:s.rule===3&&o.deal?3:1)
+s.score+=pts;s.district[s.loc]=Math.min(10,s.district[s.loc]+n);s.today+=n;s.cash+=p;s.sold+=n;s.rep+=n;s.progress+=n;note(models[o.m]+' × '+n+' продано за '+money(p))
+if(s.progress>=need()){s.progress-=need();let bonus=3000*s.level;s.cash+=bonus;s.level++;say('Уровень '+s.level+'!', 'Премия '+money(bonus)+(s.level%2&&s.level<=7?'. Открыта модель '+models[unlock()-1]:'')+'.')}
+return true}
+function act(type,i,n){
+let action=['up','return'].includes(type)?0:['raid','order'].includes(type)?2:1;if(s.ap<action)return;s.ap-=action
+if(type==='safe'){s.safe=2+s.u[1];note('Проверено устройств — '+s.safe)}
+if(type==='buy'){s.cash-=buyPrice(i)*n;s.items[i]+=n;note('Закупка '+models[i]+' × '+n)}
+if(type==='return'){s.cash+=Math.floor(cost[i]*.45);s.items[i]--;note('Возврат поставщику '+models[i])}
+if(type==='up'){s.cash-=upgrade(i);s.u[i]++;note('Улучшение — '+up[i])}
+if(type==='move'){s.loc=i;s.clients=Array.from({length:3+s.u[2]},client);tab=0}
+if(type==='swap'){let o=s.clients.splice(i,1)[0];o.m=swap(o);trade(o,1,Math.round(price(o.m)*.8))}if(type==='sell'||type==='talk'){let o=s.clients.splice(i,1)[0];if(type==='talk'&&R(100)>=bargain(o)){note('Клиент ушёл');say('Слишком дорого!',o.name+' отказывается от покупки.')}else {o.deal=type==='talk';trade(o,1,Math.round(offer(o)*(o.deal?1.25:1)))}}
+if(type==='order'){let o=s.orders[i];if(trade(o,o.n,o.p))s.orders.splice(i,1)}
+if(type==='raid'){let ok=R(100)<chance(i),fine=Math.min(s.cash,2000+R(5)*1000);s.heat=Math.min(100,s.heat+30);s.raids.push(i);if(ok){s.items[s.loot[i]]++;s.stolen++;if(i===s.enemy)s.foe=Math.max(0,s.foe-1)}else{s.cash-=fine;s.rep-=8}let msg=ok?'На складе появился '+models[s.loot[i]]+'.':'Штраф '+money(fine)+'. Репутация −8.';note(msg);say(ok?'Кража удалась!':'Вас поймали!',msg)}
+s.rep=Math.max(0,Math.min(100,s.rep));render();if(!s.ap&&!$("modal").open) $("toast").textContent=s.log[0]+' · Действия закончились'}
+function nextDay(){settle();s.day++;s.ap=limit();s.event=s.forecast;s.forecast=R(events.length);s.safe=0;s.heat=Math.max(0,s.heat-15);market();let msg=news[s.event];if(!count()&&s.cash<buyPrice(0)){s.items[0]++;msg+=' Поставщик подарил демонстрационный образец.'}note(msg);tab=0;render();window.scrollTo(0,0)}
+function help(){say('Как играть','Начните с покупателей под витриной. Продавайте дороже закупки, выполняйте заказы и открывайте модели на уровнях 3, 5 и 7. После этого можно бесконечно повышать уровень и бить рекорды продаж.\n\nДействия обновляются каждый день. Проверка защищает следующие 2–5 устройств до конца дня. В заказе проверка расходуется поштучно. За репутацию покупатели платят больше.\n\nКражи экономят деньги, но повышают подозрение. Если останетесь без товара и денег, завершите день — поставщик поможет.')}
+const swap=o=>s.items.findIndex((v,i)=>v>0&&Math.abs(i-o.m)===1)
+const fee=()=>1100+Math.min(10,s.level)*300+s.u[3]*650+count()*90
+const income=()=>s.branch.filter(Boolean).length*600
+const prize=()=>10000+5000*s.rank
+const pace=()=>2+Math.floor(s.rank/2)+(s.rule?1:0)
+function initLeague(){
+if(!s.branch){Object.assign(s,{branch:Array(5).fill(false),district:Array(5).fill(0),rank:0,cups:0,week:1,turn:1,enemy:0,score:0,foe:0,rule:0,target:0,today:0,forecast:R(8),boost:0,left:0,choice:0,debt:0});if(s.safe)s.safe=2}
+for(let o of s.clients)o.temper??=pick([-25,0,20])
+}
+function openShop(i){if(s.branch[i]||s.cash<25000||s.district[i]<10)return;s.cash-=25000;s.branch[i]=true;note('Филиал открыт — '+places[i]);render()}
+const decisions=[
+['Блогер просит гироскутер на обзор','Подарить «Искру» · +15% к шансу торга на 3 дня','Продать рекламу · +2 000 ₽, −3 репутации'],
+['Склад предлагает партию без гарантии','Согласиться · закупки −18%, риск взрыва ×1,6 на 3 дня','Вернуть старую тару · +1 200 ₽'],
+['Вечером на Волге снимают клип','Спонсировать · −3 500 ₽, розничные цены +18% на 3 дня','Сдать точку съёмочной группе · −2 действия, +4 000 ₽'],
+['Городской заезд ищет судью','Судить · −2 действия, +8 репутации','Выставить команду · −5 000 ₽, +2 очка лиги'],
+['Курьеры устроили забастовку','Помочь · −1 действие, +4 репутации','Взять срочный заказ · отдать «Волгу» за 9 000 ₽ и 1 очко'],
+['Сосед закрывает павильон','Выкупить остатки · 2 случайные модели за 8 000 ₽','Позвать его клиентов · +2 покупателя сегодня']]
+function chooseEvent(){
+let i=s.choice,d=decisions[i],off=[[!s.items[0],false],[false,false],[s.cash<3500,s.ap<2],[s.ap<2,s.cash<5000],[!s.ap,!s.items[1]],[cap()-count()<2||s.cash<8000,false]][i]
+$('modal').innerHTML='<h2>'+d[0]+'</h2><p>Предложение действует сегодня.</p>'+[0,1].map(j=>btn(d[j+1],'resolveEvent('+j+')',off[j],'wide')).join('')+btn('Решить позже','document.querySelector("dialog").close()')
+$('modal').showModal()
+}
+function resolveEvent(j){
+let i=s.choice;if(i<0)return
+if(!j&&i<3){s.boost=i+1;s.left=3}
+if(i===0){if(j){s.cash+=2000;s.rep-=3}else s.items[0]--}
+if(i===1&&j)s.cash+=1200
+if(i===2){if(j){s.ap-=2;s.cash+=4000}else s.cash-=3500}
+if(i===3){if(j){s.cash-=5000;s.score+=2}else{s.ap-=2;s.rep+=8}}
+if(i===4){if(j){s.items[1]--;s.cash+=9000;s.score++}else{s.ap--;s.rep+=4}}
+if(i===5){if(j)s.clients.push(client(),client());else{s.cash-=8000;for(let k=0;k<2;k++)s.items[R(unlock())]++}}
+s.rep=Math.max(0,Math.min(100,s.rep));note(decisions[i][j+1]);s.choice=-1;$('modal').close();render()
+}
+function raceUI(){
+let rule=['Каждая проданная штука даёт очко.','Оптовые заказы дают двойные очки.',models[s.target]+' приносит 3 очка за штуку.','Успешный торг приносит 3 очка.'][s.rule]
+let width=100*s.score/Math.max(1,s.score+s.foe)
+$('race').innerHTML='<div class=row><div class=grow><h3>Кубок Волги · неделя '+s.week+' · день '+s.turn+'/7</h3><small>'+rule+' Для победы обгони соперника.</small></div><div class=grow><b>Вы '+s.score+' &nbsp; / &nbsp; '+rivals[s.enemy]+' '+s.foe+'</b><div class=track style="background:#ff8948"><div style="width:'+width+'%"></div></div><small>Соперник набирает '+(pace()-1)+'–'+(pace()+1)+' за ночь · Приз '+money(prize())+'</small></div>'+btn('🏆 '+s.cups+' · Лига '+(s.rank+1),'leagueHelp()')+'</div><div class=row><div class=grow><b>Завтра · '+events[s.forecast]+'</b><small>Расходы за ночь '+money(fee())+' · Филиалы +'+money(income())+(s.debt?' · Долг '+money(s.debt):'')+'</small></div>'+(s.boost?'<span class=tag>'+['','Торг +15 п. п.','Опт −18% · риск ×1,6','Цены +18%'][s.boost]+' · '+s.left+' дн.</span>':'')+(s.choice>=0?btn(decisions[s.choice][0]+' →','chooseEvent()',false,'orange'):'')+'</div>'
+}
+function leagueHelp(){say('Кубок Волги','Каждые семь дней меняются соперник и правила. Победа даёт деньги и повышает лигу, поражение понижает её, ничья сохраняет место. Высшая лига — 9. Соперник получает очки и в последнюю ночь.\n\nБольшая цель — выиграть высшую лигу и открыть все пять филиалов на карте. Филиалов '+s.branch.filter(Boolean).length+'/5. Победа в высшей лиге — '+(s.champion?'да':'пока нет')+'.\n\nВечером оплачиваются аренда, продавцы и склад (90 ₽ за штуку). Недостача переходит в долг. Он погашается автоматически из кассы в конце дня.')}
+function settle(){
+let result='',gain=pace()-1+R(3);s.foe+=gain
+let bill=fee()-income()+s.debt;s.debt=Math.max(0,bill-s.cash);s.cash=Math.max(0,s.cash-bill)
+note('Продано за день '+s.today+' · Расходы '+money(fee())+' · Соперник +'+gain)
+s.today=0
+if(++s.turn>7){
+let win=s.score>s.foe,tie=s.score===s.foe
+result='Вы '+s.score+' — '+s.foe+' «'+rivals[s.enemy]+'». '+(win?'Победа! Премия '+money(prize()):tie?'Ничья.':'Соперник забрал кубок.')
+if(win){s.cash+=prize();s.cups++;if(s.rank===8)s.champion=true}
+s.rank=Math.min(8,Math.max(0,s.rank+(win?1:tie?0:-1)))
+s.turn=1;s.week++;s.enemy=(s.enemy+1+R(4))%5;s.score=s.foe=0;s.rule=(s.rule+1+R(3))%4;s.target=R(unlock())
+note(result);say('Итоги недели',result+' Новая лига — '+(s.rank+1)+'.'+(s.champion&&s.branch.every(Boolean)?' Вы покорили Самару! Можно продолжать защищать титул.':''))
+}
+if(s.left&&!--s.left)s.boost=0
+s.choice=(s.day%3===0)?(Math.floor(s.day/3)+R(2))%6:-1
+}
+setInterval(()=>{if(!document.hidden)scene()},160)
+function resetGame(){if(confirm('Стереть текущую партию и начать заново?')){fresh();tab=0;render()}}
+document.addEventListener('click',e=>{if(e.target.closest('nav')||e.target.textContent==='К закупке →')$('tabs').scrollIntoView({block:'start'})})
+render()
+</script></html>
+
+
+
+
